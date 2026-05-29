@@ -1,0 +1,64 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Taxon {
+  id              String           @id @default(uuid())
+  scientificName  String           @unique
+  commonName      String?
+  clade           String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  reconstructions Reconstruction[]
+}
+
+model Reconstruction {
+  id                String             @id @default(uuid())
+  taxonId           String
+  taxon             Taxon              @relation(fields: [taxonId], references: [id], onDelete: Cascade)
+  year              Int
+  versionString     String
+  title             String
+  summary           String
+  model3DUrl        String?
+  imageUrl          String
+  academicPaperId   String
+  paper             AcademicPaper      @relation(fields: [academicPaperId], references: [id])
+  anatomicalChanges AnatomicalChange[]
+  createdAt         DateTime           @default(now())
+
+  @@unique([taxonId, year])
+}
+
+model AcademicPaper {
+  id              String           @id @default(uuid())
+  title           String
+  authors         String
+  journal         String
+  publishYear     Int
+  doiUrl          String?
+  abstractSummary String
+  reconstructions Reconstruction[]
+}
+
+model AnatomicalChange {
+  id               String         @id @default(uuid())
+  reconstructionId String
+  reconstruction   Reconstruction @relation(fields: [reconstructionId], references: [id], onDelete: Cascade)
+  bodyPart         String
+  changeType       ChangeType
+  description      String
+  meshNodeName     String?
+  boundingVector   Json?
+}
+
+enum ChangeType {
+  ADDED
+  MODIFIED
+  REMOVED
+}
