@@ -6,7 +6,11 @@ import react from '@vitejs/plugin-react'
 // target http://localhost:5173 in local development.
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/',
+  // Salient is embedded at /salient by the primary Enchiridion site. Serving
+  // immutable assets from this stable alias avoids collisions with Next assets.
+  base: process.env.VERCEL
+    ? 'https://enchiridion-v2-rfalconvargas-projects.vercel.app/'
+    : '/',
   plugins: [react()],
   server: {
     port: 5173,
